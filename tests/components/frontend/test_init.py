@@ -35,6 +35,7 @@ from homeassistant.components.frontend import (
     DOMAIN,
     EVENT_PANELS_UPDATED,
     THEMES_STORAGE_KEY,
+    _version_from_frontend_requirement,
     add_extra_js_url,
     async_get_theme_names,
     async_panel_exists,
@@ -1039,9 +1040,9 @@ async def test_get_version(
     """Test get_version command."""
     frontend = await async_get_integration(hass, "frontend")
     cur_version = next(
-        req.split("==", 1)[1]
+        version
         for req in frontend.requirements
-        if req.startswith("home-assistant-frontend==")
+        if (version := _version_from_frontend_requirement(req)) is not None
     )
 
     await ws_client.send_json({"id": 5, "type": "frontend/get_version"})

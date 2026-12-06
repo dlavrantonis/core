@@ -831,12 +831,26 @@ async def websocket_get_translations(
     )
 
 
+def _version_from_frontend_requirement(requirement: str) -> str | None:
+    """Return the frontend version declared by a requirement string."""
+    if requirement.startswith("home-assistant-frontend=="):
+        return requirement.removeprefix("home-assistant-frontend==")
+    marker = "home_assistant_frontend-"
+    if requirement.startswith("home-assistant-frontend @ ") and marker in requirement:
+        filename = requirement.rsplit("/", 1)[-1]
+        if not filename.endswith(".whl"):
+            return None
+        version = filename.split(marker, 1)[1].split("-py", 1)[0]
+        return version or None
+    return None
+
+
 async def async_get_version(hass: HomeAssistant) -> str | None:
     """Return the version of the frontend package."""
     integration = await async_get_integration(hass, DOMAIN)
     for req in integration.requirements:
-        if req.startswith("home-assistant-frontend=="):
-            return req.removeprefix("home-assistant-frontend==")
+        if (version := _version_from_frontend_requirement(req)) is not None:
+            return version
     return None
 
 

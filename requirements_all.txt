@@ -1357,7 +1357,7 @@ hole==0.9.2
 holidays==0.109
 
 # homeassistant.components.frontend
-home-assistant-frontend==20261125.4
+home-assistant-frontend @ https://github.com/dlavrantonis/core/releases/download/frontend-20261206.1/home_assistant_frontend-20261206.1-py3-none-any.whl
 
 # homeassistant.components.conversation
 home-assistant-intents==2026.12.1

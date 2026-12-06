@@ -13,6 +13,7 @@ from typing import TypedDict, cast
 from urllib.parse import urlparse
 
 from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import InvalidWheelFilename, parse_wheel_filename
 
 from .json import JSON_DECODE_EXCEPTIONS, json_loads_array
 from .system_info import is_official_image
@@ -109,8 +110,18 @@ def is_installed(requirement_str: str) -> bool:
             )
             return False
         if req.url:
-            # If requirement is a URL, we cannot verify versions, so let
-            # the package manager handle it
+            # A wheel URL names its version, so an installed match does not
+            # need to be downloaded again. Other URLs still go to the
+            # package manager, which is the only thing that can compare them.
+            filename = urlparse(req.url).path.rsplit("/", 1)[-1]
+            if filename.endswith(".whl"):
+                try:
+                    _name, wheel_version, _build, _tags = parse_wheel_filename(
+                        filename
+                    )
+                except InvalidWheelFilename:
+                    return False
+                return str(wheel_version) == installed_version
             return False
         return req.specifier.contains(installed_version, prereleases=True)
     except PackageNotFoundError:

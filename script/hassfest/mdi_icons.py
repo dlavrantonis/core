@@ -24,6 +24,16 @@ def _get_pinned_frontend_version(integrations: dict[str, Integration]) -> str | 
     for requirement in integrations["frontend"].requirements:
         if requirement.startswith(_REQUIREMENT_PREFIX):
             return requirement.removeprefix(_REQUIREMENT_PREFIX)
+        marker = "home_assistant_frontend-"
+        if (
+            requirement.startswith("home-assistant-frontend @ ")
+            and marker in requirement
+        ):
+            filename = requirement.rsplit("/", 1)[-1]
+            if filename.endswith(".whl"):
+                version = filename.split(marker, 1)[1].split("-py", 1)[0]
+                if version:
+                    return version
     return None
 
 
